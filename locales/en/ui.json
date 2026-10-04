@@ -1,0 +1,5 @@
+{"_name":"English","_llm_name":"English",
+"nav":{"dashboard":"Dashboard","assistant":"AI Assistant","campaigns":"Campaigns","analytics":"Analytics","sources":"Data Sources","voice":"Voice Assistant","settings":"Settings"},
+"btn":{"send":"Send","confirm":"Confirm","cancel":"Cancel","save":"Save"},
+"label":{"language":"Language","source":"Data source","spend":"Spend","impressions":"Impressions","clicks":"Clicks","conversions":"Conversions","revenue":"Revenue","ctr":"CTR","cpc":"CPC","cpa":"CPA","roas":"ROAS","simulated":"Simulated data. Not live Google Ads / Meta Ads.","under":"Underperforming campaigns","top":"High-performing campaigns","platform":"Platform","status":"Status","campaign":"Campaign"},
+"msg":{"ask":"Ask about your campaigns…","llm_error":"The AI service is unavailable. Check your LLM settings.","executed":"Done. The change was applied (simulated).","cancelled":"Cancelled. No changes were made.","expired":"This confirmation has expired. Ask again.","stt_error":"Could not transcribe the audio. Try again.","source_error":"The data source is unavailable. Pick another in Data Sources."}}

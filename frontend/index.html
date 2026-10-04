@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AdPilot</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Noto+Sans+Devanagari&family=Noto+Sans+Kannada&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--ink:#16232E;--bg:#F3F5F6;--line:#D5DCE0;--ac:#0E6B63;--warn:#A4570B}
+*{box-sizing:border-box}body{margin:0;display:flex;min-height:100vh;font:15px/1.5 "IBM Plex Sans","Noto Sans Devanagari","Noto Sans Kannada",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+nav{width:220px;flex:none;background:var(--ink);padding:18px 0}nav b{display:block;color:#fff;font-size:19px;padding:0 20px 16px}
+nav a{display:block;padding:10px 20px;color:#B8C4CC;cursor:pointer}nav a.on{color:#fff;background:#223645;box-shadow:inset 3px 0 var(--ac)}
+main{flex:1;min-width:0;padding:20px 28px}section{display:none}section.on{display:block}
+#sim{margin:0 0 16px;padding:6px 10px;border-left:3px solid var(--warn);background:#fff;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}.bar label{display:flex;flex-direction:column;font-size:12px;gap:2px}
+select,input,button{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+button{cursor:pointer}button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+#kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border:1px solid var(--line);background:#fff;margin-bottom:16px}
+#kpis div{padding:12px 14px;border-right:1px solid var(--line)}#kpis small{display:block;color:#5B6B77}#kpis b{font-size:21px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid div{height:260px;background:#fff;border:1px solid var(--line);padding:8px}
+table{width:100%;border-collapse:collapse;background:#fff;margin-bottom:12px}td,th{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+#log{height:55vh;overflow:auto;background:#fff;border:1px solid var(--line);padding:10px;margin-bottom:10px}
+.m{margin:6px 0;padding:8px 10px;white-space:pre-wrap;max-width:80%}.u{margin-left:auto;background:#E3EEEC}.a{background:#F3F5F6}.e{color:var(--warn)}.c{border:1px solid var(--warn)}
+#cf{display:flex;gap:8px}#q{flex:1}.rec{background:var(--warn);color:#fff}.big{font-size:40px;width:96px;height:96px;border-radius:50%}
+@media(max-width:760px){body{flex-direction:column}nav{width:auto;display:block}#nav{display:flex;overflow-x:auto}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<nav><b>AdPilot</b><div id="nav"></div></nav>
+<main><p id="sim" data-i18n="label.simulated"></p>
+<section id="dashboard"><div class="bar">
+<label><span data-i18n="label.platform"></span><select id="f_platform"><option value="">–</option><option>google_ads</option><option>meta_ads</option></select></label>
+<label><span data-i18n="label.status"></span><select id="f_status"><option value="">–</option><option>active</option><option>paused</option><option>completed</option><option>draft</option></select></label>
+<label><span data-i18n="label.campaign"></span><select id="f_campaign_id"><option value="">–</option></select></label>
+<label><span>→</span><input type="date" id="f_date_from"></label><label><span>←</span><input type="date" id="f_date_to"></label></div>
+<div id="kpis"></div><div class="grid"><div><canvas id="c1"></canvas></div><div><canvas id="c2"></canvas></div></div></section>
+<section id="assistant"><div id="log"></div><form id="cf"><input id="q" autocomplete="off"><button type="button" id="mic">🎙</button><button class="pri" data-i18n="btn.send"></button></form></section>
+<section id="campaigns"><table id="ctable"></table></section>
+<section id="analytics"><div id="ins"></div></section>
+<section id="sources"><div id="srcs"></div></section>
+<section id="voice"><button class="big" id="mic2">🎙</button><p id="vtext"></p><p id="vreply"></p></section>
+<section id="settings"><div class="bar" style="flex-direction:column;max-width:340px">
+<label><span data-i18n="label.language"></span><select id="lang"></select></label>
+<label><span>LLM</span><input id="llm_model" placeholder="gpt-4o-mini"></label><label><span>LLM URL</span><input id="llm_base_url" placeholder="https://api.openai.com/v1"></label>
+<label><span>Whisper</span><input id="whisper_model" placeholder="small / large-v3"></label>
+<button class="pri" onclick="save()" data-i18n="btn.save"></button></div></section></main>
+<script>
+const J={'Content-Type':'application/json'},$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const api=async(u,o)=>(await fetch(u,o)).json(),post=(u,b)=>api(u,{method:'POST',headers:J,body:JSON.stringify(b)}),put=b=>api('/api/settings',{method:'PUT',headers:J,body:JSON.stringify(b)});
+const rpc=async(n,a)=>{const r=(await post('/mcp',{jsonrpc:'2.0',id:1,method:'tools/call',params:{name:n,arguments:a||{}}})).result,x=r.content[0].text;return r.isError?{error:x}:JSON.parse(x)};
+let L={},cfg={},ch={},hist=[];const PAGES=['dashboard','assistant','campaigns','analytics','sources','voice','settings'],K=['spend','impressions','clicks','conversions','ctr','cpc','cpa','revenue','roas'];
+const t=k=>k.split('.').reduce((o,x)=>o&&o[x],L)||k,fmt=n=>n==null?'–':new Intl.NumberFormat(cfg.language+'-IN',{maximumFractionDigits:2}).format(n);
+function i18n(){document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));$('#q').placeholder=t('msg.ask');document.documentElement.lang=cfg.language}
+async function boot(){cfg=await api('/api/settings');L=await api('/api/locale/'+cfg.language);
+ $('#nav').innerHTML=PAGES.map(p=>`<a data-p="${p}" data-i18n="nav.${p}"></a>`).join('');document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>go(a.dataset.p));
+ document.querySelectorAll('.bar select,.bar input[type=date]').forEach(e=>e.onchange=()=>e.closest('#dashboard')&&dash());i18n();go(location.hash.slice(1)||'dashboard')}
+function go(p){location.hash=p;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==p));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==p));({dashboard:dash,campaigns:camps,analytics:insights,sources:srcs,settings:sets}[p]||(()=>{}))()}
+function draw(id,type,labels,data,label){ch[id]&&ch[id].destroy();ch[id]=new Chart($('#'+id),{type,data:{labels,datasets:[{label,data,backgroundColor:'#0E6B63',borderColor:'#0E6B63'}]},options:{maintainAspectRatio:false}})}
+async function dash(){const p=new URLSearchParams();['platform','status','campaign_id','date_from','date_to'].forEach(k=>$('#f_'+k).value&&p.set(k,$('#f_'+k).value));
+ const d=await api('/api/dashboard?'+p);if(d.detail)return $('#kpis').textContent=d.detail;
+ $('#kpis').innerHTML=K.map(k=>`<div><small>${t('label.'+k)}</small><b>${fmt(d.totals[k])}</b></div>`).join('');
+ const f=$('#f_campaign_id');if(f.options.length==1)d.campaigns.forEach(c=>f.add(new Option(c.campaign_name,c.campaign_id)));
+ const top=d.campaigns.slice(0,15);draw('c1','bar',top.map(c=>c.campaign_name.slice(0,24)),top.map(c=>c.roas),t('label.roas'));draw('c2','line',d.trend.map(x=>x.date),d.trend.map(x=>x.spend),t('label.spend'))}
+async function camps(){const d=await api('/api/dashboard');if(d.detail)return;$('#ctable').innerHTML=`<tr><th>#<th>${t('label.campaign')}<th>${t('label.platform')}<th>${t('label.status')}<th>${t('label.spend')}<th>${t('label.roas')}<th></tr>`+
+ d.campaigns.map(c=>`<tr><td>${c.campaign_id}<td>${esc(c.campaign_name)}<td>${c.platform}<td>${c.status}<td>${fmt(c.spend)}<td>${fmt(c.roas)}<td><button onclick="act('${c.status=='paused'?'resume':'pause'}_campaign',${c.campaign_id})">${c.status=='paused'?'▶':'⏸'}</button></tr>`).join('')}
+async function act(n,id){const r=await rpc(n,{campaign_id:id});if(r.error)return alert(r.error);const ok=confirm(JSON.stringify(r.preview,null,1));alert((await post('/api/confirm',{token:r.token,approve:ok})).message);camps()}
+const tbl=r=>`<table><tr><th>${t('label.campaign')}<th>${t('label.spend')}<th>${t('label.roas')}<th>${t('label.cpa')}<th>${t('label.ctr')}</tr>`+r.map(c=>`<tr><td>${esc(c.campaign_name||c.platform)}<td>${fmt(c.spend)}<td>${fmt(c.roas)}<td>${fmt(c.cpa)}<td>${fmt(c.ctr)}</tr>`).join('')+'</table>';
+async function insights(){const [u,h,p]=await Promise.all([rpc('identify_underperforming_campaigns'),rpc('identify_high_performing_campaigns'),rpc('get_platform_summary')]);
+ $('#ins').innerHTML=`<h3>${t('label.platform')}</h3>`+tbl(Object.entries(p).map(([k,v])=>({platform:k,...v})))+`<h3>${t('label.under')}</h3>`+tbl(u.campaigns||[])+`<h3>${t('label.top')}</h3>`+tbl(h.campaigns||[])}
+async function srcs(){const d=await api('/api/sources');$('#srcs').innerHTML=d.sources.map(s=>`<label><input type=radio name=src value="${s.id}" ${s.id==d.active?'checked':''} ${s.ready?'':'disabled'}> ${s.id} ${s.ready?'':'✕'}</label>`).join('<br>');
+ document.querySelectorAll('[name=src]').forEach(r=>r.onchange=async()=>{await put({source:r.value});$('#f_campaign_id').length=1})}
+async function sets(){const ls=await api('/api/languages');$('#lang').innerHTML=ls.map(l=>`<option value="${l.code}" ${l.code==cfg.language?'selected':''}>${l.name}</option>`).join('');
+ ['llm_model','llm_base_url','whisper_model'].forEach(k=>$('#'+k).value=cfg[k]||'')}
+async function save(){cfg=await put({language:$('#lang').value,llm_model:$('#llm_model').value,llm_base_url:$('#llm_base_url').value,whisper_model:$('#whisper_model').value});L=await api('/api/locale/'+cfg.language);i18n()}
+function add(c,x){const d=document.createElement('div');d.className='m '+c;d.textContent=x;$('#log').append(d);d.scrollIntoView();return d}
+async function ask(text){add('u',text);hist.push({role:'user',content:text});const r=await post('/api/chat',{messages:hist});if(r.error||r.detail){$('#vreply').textContent=r.error||r.detail;return add('e',r.error||r.detail)}
+ hist.push({role:'assistant',content:r.reply});add('a',r.reply);$('#vreply').textContent=r.reply;
+ (r.pending||[]).forEach(p=>{const d=add('c','');d.innerHTML=`<pre>${esc(JSON.stringify(p.preview,null,1))}</pre><button class=pri>${t('btn.confirm')}</button> <button>${t('btn.cancel')}</button>`;
+  d.querySelectorAll('button').forEach((b,i)=>b.onclick=async()=>{d.textContent=(await post('/api/confirm',{token:p.token,approve:i==0})).message})})}
+$('#cf').onsubmit=e=>{e.preventDefault();const v=$('#q').value.trim();if(v){$('#q').value='';ask(v)}};
+let rec;async function mic(btn){if(rec&&rec.state=='recording')return rec.stop();const s=await navigator.mediaDevices.getUserMedia({audio:true}),c=[];rec=new MediaRecorder(s);
+ rec.ondataavailable=e=>c.push(e.data);rec.onstop=async()=>{s.getTracks().forEach(x=>x.stop());btn.classList.remove('rec');const f=new FormData();f.append('audio',new Blob(c),'a.webm');
+  const r=await api('/api/voice/transcribe',{method:'POST',body:f});if(r.error)return add('e',r.error);$('#vtext').textContent=r.text;ask(r.text)};rec.start();btn.classList.add('rec')}
+$('#mic').onclick=e=>mic(e.target);$('#mic2').onclick=e=>mic(e.target);boot();
+</script></body></html>

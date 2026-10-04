@@ -1,0 +1,60 @@
+{
+  "dataset_name": "Intelligent Advertising Management Sample Dataset",
+  "version": "1.0",
+  "database": "intelligent_ad_management",
+  "notes": "Fictional seed data for an AI-agent advertising management platform. Monetary values are in INR unless stated otherwise.",
+  "clients": [
+    {"client_id": 1, "business_name": "GreenLeaf Organics", "contact_name": "Ananya Sharma", "email": "ananya@greenleaf.example", "phone": "+91-98765-10001", "industry": "Organic grocery", "preferred_language": "en", "city": "Bengaluru", "country": "India", "status": "active", "created_at": "2026-01-08T10:15:00"},
+    {"client_id": 2, "business_name": "Swaad Home Kitchen", "contact_name": "Rohit Verma", "email": "rohit@swaad.example", "phone": "+91-98765-10002", "industry": "Food delivery", "preferred_language": "hi", "city": "Delhi", "country": "India", "status": "active", "created_at": "2026-01-12T14:30:00"},
+    {"client_id": 3, "business_name": "Aarohan Fitness Studio", "contact_name": "Mitali Das", "email": "mitali@aarohan.example", "phone": "+91-98765-10003", "industry": "Fitness", "preferred_language": "bn", "city": "Kolkata", "country": "India", "status": "active", "created_at": "2026-02-02T09:00:00"},
+    {"client_id": 4, "business_name": "Nila Handlooms", "contact_name": "Kavya Menon", "email": "kavya@nilahandlooms.example", "phone": "+91-98765-10004", "industry": "Apparel", "preferred_language": "ml", "city": "Kochi", "country": "India", "status": "active", "created_at": "2026-02-18T11:45:00"},
+    {"client_id": 5, "business_name": "Coastal Stay Homes", "contact_name": "Arjun Naik", "email": "arjun@coastalstay.example", "phone": "+91-98765-10005", "industry": "Hospitality", "preferred_language": "en", "city": "Goa", "country": "India", "status": "inactive", "created_at": "2026-03-01T16:20:00"}
+  ],
+  "ad_accounts": [
+    {"ad_account_id": 1, "client_id": 1, "platform": "google_ads", "external_account_id": "GL-ADS-1001", "currency_code": "INR", "account_status": "active", "connected_at": "2026-01-09T09:00:00"},
+    {"ad_account_id": 2, "client_id": 1, "platform": "meta_ads", "external_account_id": "act_9001001", "currency_code": "INR", "account_status": "active", "connected_at": "2026-01-10T09:00:00"},
+    {"ad_account_id": 3, "client_id": 2, "platform": "google_ads", "external_account_id": "SHK-ADS-1002", "currency_code": "INR", "account_status": "active", "connected_at": "2026-01-13T11:00:00"},
+    {"ad_account_id": 4, "client_id": 3, "platform": "meta_ads", "external_account_id": "act_9001003", "currency_code": "INR", "account_status": "active", "connected_at": "2026-02-03T10:20:00"},
+    {"ad_account_id": 5, "client_id": 4, "platform": "google_ads", "external_account_id": "NH-ADS-1004", "currency_code": "INR", "account_status": "active", "connected_at": "2026-02-19T12:00:00"},
+    {"ad_account_id": 6, "client_id": 5, "platform": "meta_ads", "external_account_id": "act_9001005", "currency_code": "INR", "account_status": "paused", "connected_at": "2026-03-02T10:00:00"}
+  ],
+  "campaigns": [
+    {"campaign_id": 1, "ad_account_id": 1, "external_campaign_id": "G-GL-001", "campaign_name": "Bengaluru Organic Delivery", "objective": "sales", "channel_type": "search", "targeting_summary": "Organic grocery shoppers within 12 km of Indiranagar", "daily_budget": 1800.00, "start_date": "2026-08-20", "end_date": null, "status": "active", "created_via": "agent", "created_at": "2026-08-19T17:10:00"},
+    {"campaign_id": 2, "ad_account_id": 2, "external_campaign_id": "M-GL-002", "campaign_name": "Monsoon Produce Reels", "objective": "awareness", "channel_type": "instagram_reels", "targeting_summary": "Adults 23-45 in Bengaluru interested in healthy eating", "daily_budget": 1200.00, "start_date": "2026-09-01", "end_date": "2026-09-30", "status": "active", "created_via": "voice_agent", "created_at": "2026-08-30T12:15:00"},
+    {"campaign_id": 3, "ad_account_id": 3, "external_campaign_id": "G-SHK-001", "campaign_name": "Lunch Delivery Near Me", "objective": "leads", "channel_type": "search", "targeting_summary": "Hindi and English lunch-delivery searches in South Delhi", "daily_budget": 1500.00, "start_date": "2026-08-25", "end_date": null, "status": "active", "created_via": "voice_agent", "created_at": "2026-08-24T18:40:00"},
+    {"campaign_id": 4, "ad_account_id": 4, "external_campaign_id": "M-AFS-001", "campaign_name": "Durga Puja Fitness Trial", "objective": "leads", "channel_type": "facebook_instagram", "targeting_summary": "Adults 20-40 within 8 km of Salt Lake interested in fitness", "daily_budget": 1000.00, "start_date": "2026-09-03", "end_date": "2026-09-28", "status": "active", "created_via": "agent", "created_at": "2026-09-02T09:30:00"},
+    {"campaign_id": 5, "ad_account_id": 5, "external_campaign_id": "G-NH-001", "campaign_name": "Onam Handloom Collection", "objective": "sales", "channel_type": "shopping", "targeting_summary": "India shoppers searching for Kerala handloom sarees", "daily_budget": 2200.00, "start_date": "2026-08-15", "end_date": "2026-09-20", "status": "active", "created_via": "dashboard", "created_at": "2026-08-14T13:20:00"},
+    {"campaign_id": 6, "ad_account_id": 5, "external_campaign_id": "G-NH-002", "campaign_name": "Festive Saree Discovery", "objective": "traffic", "channel_type": "display", "targeting_summary": "Women 25-50 in Kerala and Tamil Nadu interested in ethnic fashion", "daily_budget": 900.00, "start_date": "2026-08-18", "end_date": null, "status": "paused", "created_via": "agent", "created_at": "2026-08-17T16:00:00"},
+    {"campaign_id": 7, "ad_account_id": 6, "external_campaign_id": "M-CSH-001", "campaign_name": "Goa Weekend Escapes", "objective": "leads", "channel_type": "facebook_instagram", "targeting_summary": "Mumbai and Pune travelers interested in short stays", "daily_budget": 2500.00, "start_date": "2026-07-15", "end_date": "2026-08-31", "status": "completed", "created_via": "dashboard", "created_at": "2026-07-14T15:30:00"}
+  ],
+  "daily_campaign_metrics": [
+    {"campaign_id": 1, "metric_date": "2026-09-10", "impressions": 12450, "clicks": 542, "spend": 1715.30, "conversions": 38.00, "conversion_value": 9120.00},
+    {"campaign_id": 1, "metric_date": "2026-09-11", "impressions": 13120, "clicks": 575, "spend": 1788.60, "conversions": 41.00, "conversion_value": 9840.00},
+    {"campaign_id": 2, "metric_date": "2026-09-10", "impressions": 28900, "clicks": 706, "spend": 1134.20, "conversions": 12.00, "conversion_value": 2760.00},
+    {"campaign_id": 2, "metric_date": "2026-09-11", "impressions": 30110, "clicks": 744, "spend": 1189.80, "conversions": 14.00, "conversion_value": 3220.00},
+    {"campaign_id": 3, "metric_date": "2026-09-10", "impressions": 9820, "clicks": 634, "spend": 1462.50, "conversions": 54.00, "conversion_value": 8100.00},
+    {"campaign_id": 3, "metric_date": "2026-09-11", "impressions": 10540, "clicks": 671, "spend": 1494.10, "conversions": 57.00, "conversion_value": 8550.00},
+    {"campaign_id": 4, "metric_date": "2026-09-10", "impressions": 18400, "clicks": 518, "spend": 940.00, "conversions": 31.00, "conversion_value": 4650.00},
+    {"campaign_id": 4, "metric_date": "2026-09-11", "impressions": 19650, "clicks": 556, "spend": 976.40, "conversions": 34.00, "conversion_value": 5100.00},
+    {"campaign_id": 5, "metric_date": "2026-09-10", "impressions": 15980, "clicks": 821, "spend": 2132.70, "conversions": 47.00, "conversion_value": 14100.00},
+    {"campaign_id": 5, "metric_date": "2026-09-11", "impressions": 16420, "clicks": 846, "spend": 2189.90, "conversions": 51.00, "conversion_value": 15300.00},
+    {"campaign_id": 6, "metric_date": "2026-09-10", "impressions": 0, "clicks": 0, "spend": 0.00, "conversions": 0.00, "conversion_value": 0.00},
+    {"campaign_id": 6, "metric_date": "2026-09-11", "impressions": 0, "clicks": 0, "spend": 0.00, "conversions": 0.00, "conversion_value": 0.00},
+    {"campaign_id": 7, "metric_date": "2026-08-30", "impressions": 22100, "clicks": 690, "spend": 2410.50, "conversions": 29.00, "conversion_value": 20300.00},
+    {"campaign_id": 7, "metric_date": "2026-08-31", "impressions": 23750, "clicks": 725, "spend": 2498.00, "conversions": 33.00, "conversion_value": 23100.00}
+  ],
+  "voice_requests": [
+    {"request_id": 1, "client_id": 2, "transcript": "Mere lunch campaign ka budget 1500 rupaye roz rakho", "detected_language": "hi", "input_mode": "voice", "intent": "update_campaign_budget", "transcription_confidence": 0.964, "request_status": "completed", "requested_at": "2026-08-24T18:38:00"},
+    {"request_id": 2, "client_id": 1, "transcript": "Create an Instagram campaign for monsoon vegetables in Bengaluru", "detected_language": "en", "input_mode": "voice", "intent": "create_campaign", "transcription_confidence": 0.982, "request_status": "completed", "requested_at": "2026-08-30T12:10:00"},
+    {"request_id": 3, "client_id": 3, "transcript": "সল্ট লেকের কাছে ফ্রি ট্রায়াল ক্লাসের বিজ্ঞাপন চালু করো", "detected_language": "bn", "input_mode": "voice", "intent": "create_campaign", "transcription_confidence": 0.941, "request_status": "completed", "requested_at": "2026-09-02T09:25:00"},
+    {"request_id": 4, "client_id": 4, "transcript": "എന്റെ ഫെസ്റ്റീവ് സാരി ക്യാമ്പയിന്റെ പ്രകടനം കാണിക്കൂ", "detected_language": "ml", "input_mode": "voice", "intent": "get_campaign_performance", "transcription_confidence": 0.933, "request_status": "completed", "requested_at": "2026-09-11T18:05:00"},
+    {"request_id": 5, "client_id": 5, "transcript": "Pause the Goa weekend campaign", "detected_language": "en", "input_mode": "text", "intent": "pause_campaign", "transcription_confidence": 1.000, "request_status": "completed", "requested_at": "2026-08-31T20:00:00"}
+  ],
+  "tool_invocation_logs": [
+    {"invocation_id": 1, "request_id": 1, "tool_name": "campaign_tool", "action_name": "update_budget", "input_payload": {"campaign_id": 3, "daily_budget": 1500.00, "currency": "INR"}, "result_status": "success", "executed_at": "2026-08-24T18:40:00"},
+    {"invocation_id": 2, "request_id": 2, "tool_name": "campaign_tool", "action_name": "create_campaign", "input_payload": {"campaign_id": 2, "platform": "meta_ads", "objective": "awareness"}, "result_status": "success", "executed_at": "2026-08-30T12:15:00"},
+    {"invocation_id": 3, "request_id": 3, "tool_name": "campaign_tool", "action_name": "create_campaign", "input_payload": {"campaign_id": 4, "platform": "meta_ads", "objective": "leads"}, "result_status": "success", "executed_at": "2026-09-02T09:30:00"},
+    {"invocation_id": 4, "request_id": 4, "tool_name": "analytics_tool", "action_name": "get_campaign_performance", "input_payload": {"campaign_id": 5, "date_from": "2026-09-10", "date_to": "2026-09-11"}, "result_status": "success", "executed_at": "2026-09-11T18:05:02"},
+    {"invocation_id": 5, "request_id": 5, "tool_name": "campaign_tool", "action_name": "pause_campaign", "input_payload": {"campaign_id": 7}, "result_status": "success", "executed_at": "2026-08-31T20:00:03"}
+  ]
+}
