@@ -67,19 +67,52 @@ def confirm(b: Confirm):
     return {"message": m["executed"] if r["executed"] else m["cancelled"], **r}
 
 _W = {}
+
 @app.post("/api/voice/transcribe")
 async def transcribe(audio: UploadFile = File(...)):
-    st = D.state()["settings"]; name = st.get("whisper_model") or os.getenv("WHISPER_MODEL", "small")
+    st = D.state()["settings"]
+    name = st.get("whisper_model") or os.getenv("WHISPER_MODEL", "small")
+
     try:
         from faster_whisper import WhisperModel
-        if name not in _W: _W[name] = WhisperModel(name, device=os.getenv("WHISPER_DEVICE", "cpu"), compute_type=os.getenv("WHISPER_COMPUTE", "int8"))
-        with tempfile.NamedTemporaryFile(suffix=".webm") as f:
-            f.write(await audio.read()); f.flush()
-            segs, info = _W[name].transcribe(f.name, language=st["language"], vad_filter=True)  # selected language is preserved
+
+        if name not in _W:
+            _W[name] = WhisperModel(
+                name,
+                device=os.getenv("WHISPER_DEVICE", "cpu"),
+                compute_type=os.getenv("WHISPER_COMPUTE", "int8")
+            )
+
+        data = await audio.read()
+        log.info("audio bytes=%d type=%s", len(data), audio.content_type)
+        open("debug.webm", "wb").write(data)
+
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as f:
+            f.write(data)
+            temp_path = f.name
+
+        try:
+            segs, info = _W[name].transcribe(
+                temp_path,
+                language=st["language"],
+                vad_filter=True
+            )
             text = " ".join(s.text.strip() for s in segs)
-        if not text: raise ValueError("no speech detected")
-        return {"text": text, "language": st["language"], "confidence": round(info.language_probability, 3)}
-        # TTS plug-in point: add a TextToSpeech provider here and call it on the chat reply.
-    except Exception: log.exception("speech recognition failed"); return JSONResponse({"error": msgs()["stt_error"]}, 422)
+            log.info("duration=%.2f after_vad=%.2f", info.duration, info.duration_after_vad)
+        finally:
+            os.unlink(temp_path)
+
+        if not text:
+            raise ValueError("no speech detected")
+
+        return {
+            "text": text,
+            "language": st["language"],
+            "confidence": round(info.language_probability, 3)
+        }
+
+    except Exception:
+        log.exception("speech recognition failed")
+        return JSONResponse({"error": msgs()["stt_error"]}, 422)
 
 app.mount("/", StaticFiles(directory=D.ROOT / "frontend", html=True))
